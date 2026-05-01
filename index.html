@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FWC Stickers">
+<meta name="theme-color" content="#0a0e1a">
+<title>FWC Sticker Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg:          #0a0e1a;
+  --surface:     #111827;
+  --border:      #1e293b;
+  --accent:      #f59e0b;
+  --green:       #10b981;
+  --green-bg:    #052e16;
+  --muted:       #64748b;
+  --text:        #f1f5f9;
+  --danger:      #ef4444;
+  --dupe:        #6366f1;
+  --dupe-bg:     #1e1b4b;
+  --dupe-text:   #a5b4fc;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #1a2744, #0f172a);
+  padding: 12px 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--accent);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stats-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  min-height: 22px;
+}
+.stat {
+  background: var(--border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.stat b        { color: var(--accent); }
+.stat b.purple { color: var(--dupe); }
+
+/* ── SEARCH ── */
+.search-wrap { position: relative; margin-bottom: 8px; }
+.search-wrap input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px 8px 30px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  outline: none;
+  -webkit-appearance: none;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap .icon {
+  position: absolute;
+  left: 9px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  font-size: 0.8rem;
+}
+
+/* ── TABS ── */
+.tab-bar { display: flex; border-top: 1px solid var(--border); }
+.tab {
+  flex: 1;
+  padding: 9px 0;
+  text-align: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color .2s, border-color .2s;
+  user-select: none;
+  touch-action: manipulation;
+}
+.tab.active      { color: var(--accent); border-bottom-color: var(--accent); }
+.tab.t2.active   { color: var(--dupe);   border-bottom-color: var(--dupe); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── GROUPS ── */
+.group-wrap { padding: 0 9px; margin-top: 12px; }
+.group-lbl {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.78rem;
+  color: var(--accent);
+  letter-spacing: 3px;
+  margin: 16px 0 5px 3px;
+  opacity: 0.7;
+}
+
+/* ── COUNTRY BLOCKS ── */
+.c-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.c-block.special {
+  background: linear-gradient(135deg, #1a2744, #111827);
+  border-color: var(--accent);
+}
+.c-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.c-head:active { background: rgba(255,255,255,0.04); }
+.c-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.c-block.special .c-title { color: var(--accent); letter-spacing: 2px; }
+.c-flag { font-size: 1.05rem; }
+.c-right { display: flex; align-items: center; gap: 6px; }
+.c-prog { font-size: 0.64rem; color: var(--muted); font-weight: 600; }
+.chev { color: var(--muted); font-size: 0.68rem; transition: transform .2s; }
+.chev.open { transform: rotate(180deg); }
+
+.prog-bar { height: 2px; background: var(--border); }
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  transition: width .3s;
+}
+
+/* ── GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 5px 7px 8px;
+}
+.hidden { display: none !important; }
+
+/* ── BUTTONS (shared base) ── */
+.sb, .db {
+  aspect-ratio: 1;
+  min-height: 42px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: #1e293b;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  padding: 2px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .1s, background .12s, border-color .12s;
+}
+.sb:active, .db:active { transform: scale(0.88); }
+.pfx { font-size: 0.37rem; opacity: 0.6; letter-spacing: 0.2px; font-weight: 700; }
+.num { font-size: 0.58rem; font-weight: 800; }
+
+/* Collection: checked */
+.sb.on { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.sb.on .pfx { opacity: 0.5; }
+.sb.on::after {
+  content: '✓';
+  position: absolute;
+  top: 1px; right: 3px;
+  font-size: 0.38rem;
+  color: var(--green);
+  opacity: 0.8;
+}
+
+/* Duplicates: has count */
+.db.on { background: var(--dupe-bg); border-color: var(--dupe); color: var(--dupe-text); }
+.db.on .pfx { opacity: 0.6; }
+/* long-press feedback */
+.db.pressing { border-color: var(--danger); background: #2d0a0a; }
+
+/* badge */
+.badge {
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--dupe);
+  color: #fff;
+  font-size: 0.44rem;
+  font-weight: 900;
+  border-radius: 50%;
+  width: 13px; height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  z-index: 2;
+}
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.78);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+.sheet {
+  background: #1a2236;
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 18px 50px;
+  width: 100%;
+  max-width: 480px;
+  transform: translateY(100%);
+  transition: transform .24s cubic-bezier(.34,1.4,.64,1);
+}
+.overlay.open .sheet { transform: translateY(0); }
+.handle {
+  width: 38px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 14px;
+}
+.sheet h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+.sheet h3.red    { color: var(--danger); }
+.sheet h3.purple { color: var(--dupe); }
+.sheet p { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+.sheet p strong { color: var(--text); }
+.row  { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.full { grid-column: 1 / -1; }
+.btn {
+  padding: 13px;
+  border-radius: 11px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s;
+}
+.btn:active      { transform: scale(0.96); }
+.btn.grey        { background: var(--border); color: var(--muted); }
+.btn.red         { background: var(--danger); color: #fff; }
+.btn.purple      { background: var(--dupe);   color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ FWC Stickers</h1>
+  <div class="stats-bar" id="stats"></div>
+  <div class="search-wrap">
+    <span class="icon">🔍</span>
+    <input id="search" type="text" placeholder="Search country…" oninput="doSearch(this.value)">
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" id="t1" onclick="switchTab(0)">📋 Collection</div>
+    <div class="tab t2"     id="t2" onclick="switchTab(1)">🔁 Duplicates</div>
+  </div>
+</header>
+
+<!-- pages -->
+<div class="page active" id="p0"><div class="group-wrap" id="g0"></div></div>
+<div class="page"        id="p1"><div class="group-wrap" id="g1"></div></div>
+
+<!-- Collection: undo modal -->
+<div class="overlay" id="m-undo">
+  <div class="sheet">
+    <div class="handle"></div>
+    <h3 class="red">Remove Sticker?</h3>
+    <p>Uncheck <strong id="u-name"></strong> from your collection?</p>
+    <div class="row">
+      <button class="btn grey" onclick="closeModal('m-undo')">Cancel</button>
+      <button class="btn red"  onclick="doUndo()">Yes, Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- Duplicates: remove modal -->
+<div class="overlay" id="m-dupe">
+  <div class="sheet">
+    <div class="handle"></div>
+    <h3 class="purple">Remove Duplicate</h3>
+    <p>You have <strong id="d-count"></strong>× <strong id="d-name"></strong>. How many to remove?</p>
+    <div class="row2">
+      <button class="btn purple" onclick="doRemove(1)">Remove 1</button>
+      <button class="btn red"    id="d-all" onclick="doRemoveAll()">Remove All</button>
+      <button class="btn grey full" onclick="closeModal('m-dupe')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+// NOTE: All country names are free of apostrophes and special characters
+// that could break HTML attributes. Cote dIvoire intentionally has no apostrophe.
+const COUNTRIES = [
+  // prefix, name (display), group, flag, count, special
+  ["FWC","FWC Cards",         "Special","🏆",19,true],
+  ["MEX","Mexico",            "Group A","🇲🇽",20,false],
+  ["RSA","South Africa",      "Group A","🇿🇦",20,false],
+  ["KOR","South Korea",       "Group A","🇰🇷",20,false],
+  ["CZE","Czechia",           "Group A","🇨🇿",20,false],
+  ["CAN","Canada",            "Group B","🇨🇦",20,false],
+  ["BIH","Bosnia-Herzegovina","Group B","🇧🇦",20,false],
+  ["QAT","Qatar",             "Group B","🇶🇦",20,false],
+  ["SUI","Switzerland",       "Group B","🇨🇭",20,false],
+  ["BRA","Brazil",            "Group C","🇧🇷",20,false],
+  ["MAR","Morocco",           "Group C","🇲🇦",20,false],
+  ["HAI","Haiti",             "Group C","🇭🇹",20,false],
+  ["SCO","Scotland",          "Group C","🏴󠁧󠁢󠁳󠁣󠁴󠁿",20,false],
+  ["USA","USA",               "Group D","🇺🇸",20,false],
+  ["PAR","Paraguay",          "Group D","🇵🇾",20,false],
+  ["AUS","Australia",         "Group D","🇦🇺",20,false],
+  ["TUR","Turkey",            "Group D","🇹🇷",20,false],
+  ["GER","Germany",           "Group E","🇩🇪",20,false],
+  ["CUW","Curacao",           "Group E","🇨🇼",20,false],
+  ["CIV","Cote dIvoire",      "Group E","🇨🇮",20,false],
+  ["ECU","Ecuador",           "Group E","🇪🇨",20,false],
+  ["NED","Netherlands",       "Group F","🇳🇱",20,false],
+  ["JPN","Japan",             "Group F","🇯🇵",20,false],
+  ["SWE","Sweden",            "Group F","🇸🇪",20,false],
+  ["TUN","Tunisia",           "Group F","🇹🇳",20,false],
+  ["BEL","Belgium",           "Group G","🇧🇪",20,false],
+  ["EGV","Egypt",             "Group G","🇪🇬",20,false],
+  ["IRN","IR Iran",           "Group G","🇮🇷",20,false],
+  ["NZL","New Zealand",       "Group G","🇳🇿",20,false],
+  ["ESP","Spain",             "Group H","🇪🇸",20,false],
+  ["CPV","Cabo Verde",        "Group H","🇨🇻",20,false],
+  ["KSA","Saudi Arabia",      "Group H","🇸🇦",20,false],
+  ["URU","Uruguay",           "Group H","🇺🇾",20,false],
+  ["FRA","France",            "Group I","🇫🇷",20,false],
+  ["SEN","Senegal",           "Group I","🇸🇳",20,false],
+  ["IRQ","Iraq",              "Group I","🇮🇶",20,false],
+  ["NOR","Norway",            "Group I","🇳🇴",20,false],
+  ["ARG","Argentina",         "Group J","🇦🇷",20,false],
+  ["ALG","Algeria",           "Group J","🇩🇿",20,false],
+  ["AUT","Austria",           "Group J","🇦🇹",20,false],
+  ["JOR","Jordan",            "Group J","🇯🇴",20,false],
+  ["POR","Portugal",          "Group K","🇵🇹",20,false],
+  ["COD","Congo DR",          "Group K","🇨🇩",20,false],
+  ["UZB","Uzbekistan",        "Group K","🇺🇿",20,false],
+  ["COL","Colombia",          "Group K","🇨🇴",20,false],
+  ["ENG","England",           "Group L","🏴󠁧󠁢󠁥󠁮󠁧󠁿",20,false],
+  ["CRO","Croatia",           "Group L","🇭🇷",20,false],
+  ["GHA","Ghana",             "Group L","🇬🇭",20,false],
+  ["PAN","Panama",            "Group L","🇵🇦",20,false],
+];
+// [prefix, display, group, flag, count, special]
+const IDX_PFX  = 0, IDX_NAME = 1, IDX_GRP = 2,
+      IDX_FLAG = 3, IDX_CNT  = 4, IDX_SPC = 5;
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let col  = JSON.parse(localStorage.getItem('fwc-col')  || '{}');
+let dup  = JSON.parse(localStorage.getItem('fwc-dup')  || '{}');
+function persist() {
+  localStorage.setItem('fwc-col', JSON.stringify(col));
+  localStorage.setItem('fwc-dup', JSON.stringify(dup));
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+let tab = 0;
+function switchTab(n) {
+  tab = n;
+  document.getElementById('p0').classList.toggle('active', n===0);
+  document.getElementById('p1').classList.toggle('active', n===1);
+  document.getElementById('t1').classList.toggle('active', n===0);
+  document.getElementById('t2').classList.toggle('active', n===1);
+  renderStats();
+  doSearch(document.getElementById('search').value);
+}
+
+// ── COLLECTION LOGIC ──────────────────────────────────────────────────────────
+let undoPending = null;
+function colTap(pfx, num) {
+  const key = pfx + num;
+  if (col[key]) {
+    undoPending = { pfx, num, key };
+    document.getElementById('u-name').textContent = pfx + ' ' + num;
+    openModal('m-undo');
+  } else {
+    col[key] = 1;
+    persist();
+    refreshColBtn(pfx, num);
+    refreshProg('c', pfx);
+    renderStats();
+  }
+}
+function doUndo() {
+  if (!undoPending) return;
+  const { pfx, num, key } = undoPending;
+  delete col[key];
+  persist();
+  refreshColBtn(pfx, num);
+  refreshProg('c', pfx);
+  renderStats();
+  undoPending = null;
+  closeModal('m-undo');
+}
+function refreshColBtn(pfx, num) {
+  const el = document.getElementById('cb-' + pfx + num);
+  if (!el) return;
+  el.classList.toggle('on', !!col[pfx + num]);
+}
+
+// ── DUPLICATE LOGIC ───────────────────────────────────────────────────────────
+let dupPending   = null;
+let pressTimer   = null;
+const PRESS_MS   = 500;
+
+function dupDown(e, pfx, num) {
+  e.preventDefault();
+  const el = document.getElementById('db-' + pfx + num);
+  if (el) el.classList.add('pressing');
+  pressTimer = setTimeout(() => {
+    pressTimer = null;
+    if (el) el.classList.remove('pressing');
+    const key = pfx + num;
+    const cnt = dup[key] || 0;
+    if (cnt === 0) return; // nothing to remove, long press does nothing
+    dupPending = { pfx, num, key };
+    document.getElementById('d-name').textContent  = pfx + ' ' + num;
+    document.getElementById('d-count').textContent = cnt;
+    document.getElementById('d-all').textContent   = 'Remove All (' + cnt + ')';
+    openModal('m-dupe');
+  }, PRESS_MS);
+}
+function dupUp(e, pfx, num) {
+  const el = document.getElementById('db-' + pfx + num);
+  if (el) el.classList.remove('pressing');
+  if (pressTimer !== null) {
+    clearTimeout(pressTimer);
+    pressTimer = null;
+    // short tap → add 1
+    const key = pfx + num;
+    dup[key] = (dup[key] || 0) + 1;
+    persist();
+    refreshDupBtn(pfx, num);
+    refreshProg('d', pfx);
+    renderStats();
+  }
+}
+function dupCancel(pfx, num) {
+  const el = document.getElementById('db-' + pfx + num);
+  if (el) el.classList.remove('pressing');
+  if (pressTimer !== null) { clearTimeout(pressTimer); pressTimer = null; }
+}
+function doRemove(n) {
+  if (!dupPending) return;
+  const { pfx, num, key } = dupPending;
+  dup[key] = Math.max(0, (dup[key] || 0) - n);
+  if (dup[key] === 0) delete dup[key];
+  persist();
+  refreshDupBtn(pfx, num);
+  refreshProg('d', pfx);
+  renderStats();
+  dupPending = null;
+  closeModal('m-dupe');
+}
+function doRemoveAll() {
+  if (!dupPending) return;
+  const { pfx, num, key } = dupPending;
+  delete dup[key];
+  persist();
+  refreshDupBtn(pfx, num);
+  refreshProg('d', pfx);
+  renderStats();
+  dupPending = null;
+  closeModal('m-dupe');
+}
+function refreshDupBtn(pfx, num) {
+  const el  = document.getElementById('db-' + pfx + num);
+  if (!el) return;
+  const cnt = dup[pfx + num] || 0;
+  el.classList.toggle('on', cnt > 0);
+  let badge = el.querySelector('.badge');
+  if (cnt > 0) {
+    if (!badge) { badge = document.createElement('span'); badge.className = 'badge'; el.appendChild(badge); }
+    badge.textContent = cnt;
+  } else { if (badge) badge.remove(); }
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────────
+function refreshProg(mode, pfx) {
+  const c = COUNTRIES.find(x => x[IDX_PFX] === pfx);
+  if (!c) return;
+  const total = c[IDX_CNT];
+  let active = 0;
+  for (let i = 1; i <= total; i++) {
+    const key = pfx + i;
+    if (mode === 'c' && col[key]) active++;
+    if (mode === 'd' && dup[key]) active++;
+  }
+  const pct = Math.round(active / total * 100);
+  const fill  = document.getElementById(mode + 'pf-' + pfx);
+  const label = document.getElementById(mode + 'pl-' + pfx);
+  if (fill)  fill.style.width  = pct + '%';
+  if (label) label.textContent = active + '/' + total;
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderStats() {
+  let colHave = 0, colTotal = 0, dupCards = 0, dupTotal = 0;
+  for (const c of COUNTRIES) {
+    for (let i = 1; i <= c[IDX_CNT]; i++) {
+      const key = c[IDX_PFX] + i;
+      colTotal++;
+      if (col[key]) colHave++;
+      const d = dup[key] || 0;
+      if (d > 0) { dupCards++; dupTotal += d; }
+    }
+  }
+  const el = document.getElementById('stats');
+  if (tab === 0) {
+    el.innerHTML =
+      '<div class="stat">Have: <b>' + colHave + '</b></div>' +
+      '<div class="stat">Total: <b>' + colTotal + '</b></div>' +
+      '<div class="stat">Missing: <b>' + (colTotal - colHave) + '</b></div>';
+  } else {
+    el.innerHTML =
+      '<div class="stat">Unique dupes: <b class="purple">' + dupCards + '</b></div>' +
+      '<div class="stat">Total copies: <b class="purple">' + dupTotal + '</b></div>' +
+      '<div class="stat" style="color:var(--muted);font-size:0.6rem">Tap=add&nbsp;·&nbsp;Hold=remove</div>';
+  }
+}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'm-undo') undoPending = null;
+  if (id === 'm-dupe') dupPending  = null;
+}
+['m-undo','m-dupe'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal(id);
+  });
+});
+// Block native context menu (prevents iOS long-press menu)
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ── BUILD UI ──────────────────────────────────────────────────────────────────
+function build() {
+  ['c','d'].forEach((mode, mi) => {
+    const wrap = document.getElementById('g' + mi);
+    let curGroup = null;
+
+    for (const c of COUNTRIES) {
+      const [pfx, name, grp, flag, count, special] = c;
+
+      // Group label
+      if (grp !== curGroup) {
+        curGroup = grp;
+        const gl = document.createElement('div');
+        gl.className = 'group-lbl';
+        gl.dataset.gmode = mode;
+        gl.textContent = grp.toUpperCase();
+        wrap.appendChild(gl);
+      }
+
+      // Count active for progress
+      let active = 0;
+      for (let i = 1; i <= count; i++) {
+        const key = pfx + i;
+        if (mode === 'c' && col[key]) active++;
+        if (mode === 'd' && dup[key]) active++;
+      }
+      const pct = Math.round(active / count * 100);
+
+      // Build buttons
+      let btns = '';
+      for (let i = 1; i <= count; i++) {
+        const key = pfx + i;
+        if (mode === 'c') {
+          const on = col[key] ? 'on' : '';
+          btns += `<button class="sb ${on}" id="cb-${pfx}${i}"
+            data-p="${pfx}" data-n="${i}"
+            onclick="colTap(this.dataset.p, this.dataset.n)">
+            <span class="pfx">${pfx}</span><span class="num">${i}</span>
+          </button>`;
+        } else {
+          const cnt = dup[key] || 0;
+          const on  = cnt > 0 ? 'on' : '';
+          const bdg = cnt > 0 ? `<span class="badge">${cnt}</span>` : '';
+          btns += `<button class="db ${on}" id="db-${pfx}${i}"
+            data-p="${pfx}" data-n="${i}"
+            onpointerdown="dupDown(event,this.dataset.p,this.dataset.n)"
+            onpointerup="dupUp(event,this.dataset.p,this.dataset.n)"
+            onpointercancel="dupCancel(this.dataset.p,this.dataset.n)"
+            onpointerleave="dupCancel(this.dataset.p,this.dataset.n)">
+            <span class="pfx">${pfx}</span><span class="num">${i}</span>${bdg}
+          </button>`;
+        }
+      }
+
+      // Block
+      const block = document.createElement('div');
+      block.className = 'c-block' + (special ? ' special' : '');
+      block.dataset.pfx   = pfx.toLowerCase();
+      block.dataset.cname = name.toLowerCase();
+      block.dataset.mode  = mode;
+
+      const gridId = mode + 'gr-' + pfx;
+      const chevId = mode + 'ch-' + pfx;
+      block.innerHTML = `
+        <div class="c-head"
+          data-gid="${gridId}" data-cid="${chevId}"
+          onclick="toggleGrid(this.dataset.gid, this.dataset.cid)">
+          <div class="c-title">
+            <span class="c-flag">${flag}</span>${name}
+          </div>
+          <div class="c-right">
+            <span class="c-prog" id="${mode}pl-${pfx}">${active}/${count}</span>
+            <span class="chev" id="${chevId}">▼</span>
+          </div>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" id="${mode}pf-${pfx}" style="width:${pct}%"></div>
+        </div>
+        <div class="grid hidden" id="${gridId}">${btns}</div>`;
+
+      wrap.appendChild(block);
+    }
+  });
+}
+
+function toggleGrid(gridId, chevId) {
+  document.getElementById(gridId).classList.toggle('hidden');
+  document.getElementById(chevId).classList.toggle('open');
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+function doSearch(q) {
+  q = q.toLowerCase().trim();
+  const mode = tab === 0 ? 'c' : 'd';
+  document.querySelectorAll('.c-block').forEach(b => {
+    if (b.dataset.mode !== mode) return;
+    b.style.display = (!q || b.dataset.cname.includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.group-lbl').forEach(l => {
+    if (l.dataset.gmode !== mode) return;
+    let sib = l.nextElementSibling, any = false;
+    while (sib && !sib.classList.contains('group-lbl')) {
+      if (sib.dataset.mode === mode && sib.style.display !== 'none') any = true;
+      sib = sib.nextElementSibling;
+    }
+    l.style.display = any ? '' : 'none';
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+build();
+renderStats();
+</script>
+</body>
+</html>
